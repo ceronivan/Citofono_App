@@ -1,6 +1,6 @@
 /**
  * ARCHIVO GENERADO — no editar a mano. Fuente: tokens.json (raíz). Regenerar con `npm run tokens`.
- * Design tokens de PortalResidencial — espejo de src/assets/styles/variables.css.
+ * Design tokens de PortalResidencial.
  */
 export const colors = {
   // Brand

@@ -12,7 +12,7 @@ Port completo de la aplicación a **React Native con Expo**: un solo código cor
 | Estado | zustand |
 | Datos (demo) | AsyncStorage (`src/data/db.ts` + `src/data/seed.ts`) |
 | Video (cámaras) | expo-video |
-| Íconos | MaterialCommunityIcons (mismos nombres MDI que la versión Vue) |
+| Íconos | MaterialCommunityIcons (nombres MDI) |
 
 ## Correr la app
 
@@ -69,6 +69,6 @@ src/
 ├── data/                 # Capa demo: db + seed + versión reactiva
 ├── stores/               # zustand: auth (memberships multi-edificio), confirm
 ├── hooks/                # useCollection (lectura reactiva de colecciones)
-├── theme.ts              # Design tokens (mismos de la versión Vue)
+├── theme.ts              # Design tokens (generado desde tokens.json)
 └── types.ts              # Modelos de datos
 ```
