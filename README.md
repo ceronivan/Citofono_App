@@ -29,4 +29,4 @@ Para publicar la versión web: `cd mobile && npx expo export --platform web` (ge
 
 ## Versión Vue (archivada)
 
-La primera versión web en Vue 3 + Vuetify se archivó en diciembre de 2026 porque la app Expo ya cubre la web y tiene más funciones (roles propietario/habitante, multas, facturación). Su código completo sigue disponible en el tag [`vue-final`](https://github.com/ceronivan/Citofono_App/tree/vue-final) y en la rama `archive/vue`.
+La primera versión web en Vue 3 + Vuetify se archivó en diciembre de 2026 porque la app Expo ya cubre la web y tiene más funciones (roles propietario/habitante, multas, facturación). Su código completo sigue disponible en la rama [`archive/vue`](https://github.com/ceronivan/Citofono_App/tree/archive/vue).

@@ -56,7 +56,7 @@ Ambas versiones siguen funcionando en **modo demo** (datos dummy persistentes, s
 - dayjs en español para toda la app; semilla v3 con 2 periodos de cuotas, gastos de proveedores y cuotas diferenciadas.
 
 ### 2.6 Cómo correr cada versión
-> **Actualización (diciembre 2026):** la app Vue se archivó y `main` quedó solo con la app Expo de `mobile/`. La versión Vue sigue disponible en el tag `vue-final` y en la rama `archive/vue`. Ver el `README.md` de la raíz.
+> **Actualización (diciembre 2026):** la app Vue se archivó y `main` quedó solo con la app Expo de `mobile/`. La versión Vue sigue disponible en la rama `archive/vue`. Ver el `README.md` de la raíz.
 
 ```bash
 cd mobile && npm install
@@ -82,8 +82,8 @@ npm start        # QR para Expo Go en el teléfono
 2. Recordatorios automáticos de pago a unidades en mora (requiere push — Fase E).
 
 ### Fase E — Paridad y producción
-1. ~~Paridad en Vue de los módulos nuevos~~ — descartado: la app Vue se archivó (tag `vue-final`) y Expo cubre también la web.
-2. Conectar Firebase real: desplegar `firestore.rules`, agregar el SDK de Firebase y un adapter Firestore en `mobile/src/data/` (la integración de la versión Vue, `src/firebase.ts` y `src/stores/` en el tag `vue-final`, sirve de referencia); endurecer reglas por rol.
+1. ~~Paridad en Vue de los módulos nuevos~~ — descartado: la app Vue se archivó (rama `archive/vue`) y Expo cubre también la web.
+2. Conectar Firebase real: desplegar `firestore.rules`, agregar el SDK de Firebase y un adapter Firestore en `mobile/src/data/` (la integración de la versión Vue, `src/firebase.ts` y `src/stores/` en la rama `archive/vue`, sirve de referencia); endurecer reglas por rol.
 3. Portar desde Vue lo que la app Expo aún no tiene: pantalla **"Olvidé mi contraseña"** (`ForgotPasswordView`) cuando haya Firebase Auth real.
 4. Push notifications (FCM / expo-notifications) para domicilios, visitas, correspondencia, reservas y facturación.
 5. Publicación en tiendas con EAS Build. Los 5 botones del panel DEMO desaparecen en producción: cada usuario ve su aplicativo según su rol/tipo al iniciar sesión.
