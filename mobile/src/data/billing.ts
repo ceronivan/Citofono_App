@@ -104,16 +104,21 @@ export function syncDelinquency(complexId: string) {
       .filter((i) => i.unitId === unit.id && isOverdue(i))
       .sort((a, b) => a.period.localeCompare(b.period))
     const delinquent = overdue.length > 0
-    if (delinquent !== (unit.feeStatus === 'delinquent')) {
-      db.update(db.col(complexId, 'units'), unit.id, {
-        feeStatus: delinquent ? 'delinquent' : 'current',
-        ...(delinquent
-          ? {
-              feePeriod: overdue[0].period,
-              feeNotes: `${overdue.length} cuota${overdue.length > 1 ? 's' : ''} vencida${overdue.length > 1 ? 's' : ''} sin pagar`,
-            }
-          : { feePeriod: undefined, feeNotes: undefined }),
-      })
+    const next = delinquent
+      ? {
+          feeStatus: 'delinquent' as const,
+          feePeriod: overdue[0].period,
+          feeNotes: `${overdue.length} cuota${overdue.length > 1 ? 's' : ''} vencida${overdue.length > 1 ? 's' : ''} sin pagar`,
+        }
+      : { feeStatus: 'current' as const, feePeriod: undefined, feeNotes: undefined }
+    // También se actualiza si la unidad sigue morosa pero cambió el número de
+    // cuotas vencidas o la más antigua (p. ej. al vencer otra o al pagar una).
+    if (
+      next.feeStatus !== unit.feeStatus ||
+      next.feePeriod !== unit.feePeriod ||
+      next.feeNotes !== unit.feeNotes
+    ) {
+      db.update(db.col(complexId, 'units'), unit.id, next)
     }
   }
 }
