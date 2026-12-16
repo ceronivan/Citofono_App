@@ -2,7 +2,7 @@ name: Mobile CI
 
 on:
   push:
-    branches: [react-native]
+    branches: [main]
     paths:
       - 'mobile/**'
       - '.github/workflows/mobile-ci.yml'
