@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Animated,
   Image,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -16,6 +17,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type PressableProps,
   type TextInputProps,
   type ViewStyle,
@@ -30,6 +32,18 @@ export const Icon = ({ name, size = 20, color = colors.text }: { name: string; s
 )
 
 const NATIVE_DRIVER = Platform.OS !== 'web'
+
+/** Ancho máximo del contenido en web (la app vive en una columna de teléfono, ver app/_layout.tsx). */
+export const WEB_PHONE_MAX = 460
+
+/**
+ * Espacio inferior que debe dejar todo contenido con scroll para que el tab bar
+ * flotante no tape lo último de la lista: bottom max(16, inset) + 64 de barra + respiro.
+ */
+export function useBottomSpace() {
+  const insets = useSafeAreaInsets()
+  return Math.max(insets.bottom, 16) + 64 + 24
+}
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -99,21 +113,22 @@ export function Screen({
   padded?: boolean
 }) {
   const insets = useSafeAreaInsets()
+  const bottomSpace = useBottomSpace()
   const body = padded ? <View style={s.body}>{children}</View> : <>{children}</>
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
       {title !== undefined && (
         <View style={s.header}>
-          {showBack ? <BackBtn /> : <View style={{ width: 36 }} />}
-          <Text style={s.headerTitle} numberOfLines={1}>{title}</Text>
-          <View style={s.headerRight}>{right ?? <View style={{ width: 36 }} />}</View>
+          {showBack ? <BackBtn /> : <View style={{ width: 44 }} />}
+          <Text style={s.headerTitle} numberOfLines={1} accessibilityRole="header">{title}</Text>
+          <View style={s.headerRight}>{right ?? <View style={{ width: 44 }} />}</View>
         </View>
       )}
       {scroll ? (
-        // espacio para el tab bar flotante: bottom max(16, inset) + 64 de barra + respiro
         <ScrollView
-          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 64 + 24 }}
+          contentContainerStyle={{ paddingBottom: bottomSpace }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           {body}
         </ScrollView>
@@ -130,7 +145,9 @@ export function BackBtn() {
     <Pressable
       style={({ pressed }) => [s.backBtn, pressed && s.pressed]}
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      accessibilityRole="button"
       accessibilityLabel="Atrás"
+      hitSlop={4}
     >
       <Icon name="arrow-left" size={20} />
     </Pressable>
@@ -149,7 +166,11 @@ export function Btn({
 }: {
   children: React.ReactNode
   onPress?: () => void
-  variant?: 'primary' | 'secondary' | 'danger' | 'success'
+  /**
+   * primary: acción principal · secondary: alternativa (lila suave) ·
+   * outline: cancelar/volver (blanco con borde visible) · danger/success: con texto blanco AA
+   */
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'success'
   icon?: string
   loading?: boolean
   disabled?: boolean
@@ -157,17 +178,24 @@ export function Btn({
 }) {
   const bg =
     variant === 'primary' ? colors.primary
-    : variant === 'danger' ? colors.error
-    : variant === 'success' ? colors.success
+    : variant === 'danger' ? colors.errorStrong
+    : variant === 'success' ? colors.successStrong
+    : variant === 'outline' ? colors.surface
     : colors.primarySoft
-  const fg = variant === 'secondary' ? colors.primary : '#fff'
+  const fg = variant === 'secondary' ? colors.primary : variant === 'outline' ? colors.text : '#fff'
   return (
     <ScalePressable
-      style={[s.btn, { backgroundColor: bg, opacity: disabled || loading ? 0.5 : 1 }, style as ViewStyle]}
+      style={[
+        s.btn,
+        { backgroundColor: bg, opacity: disabled || loading ? 0.5 : 1 },
+        variant === 'outline' && s.btnOutline,
+        style as ViewStyle,
+      ]}
       scaleTo={0.97}
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
     >
       {loading ? (
         <ActivityIndicator color={fg} />
@@ -178,6 +206,40 @@ export function Btn({
         </>
       )}
     </ScalePressable>
+  )
+}
+
+/**
+ * Acción secundaria compacta dentro de una tarjeta (Cancelar, Eliminar, Archivar…).
+ * Píldora con borde visible y área táctil ≥ 44 px (con hitSlop): reemplaza los textos
+ * grises/rojos sueltos que en móvil no se leían como botón.
+ */
+export function PillAction({
+  label,
+  icon,
+  onPress,
+  tone = 'neutral',
+  accessibilityLabel,
+}: {
+  label: string
+  icon?: string
+  onPress: () => void
+  tone?: 'neutral' | 'danger' | 'success'
+  accessibilityLabel?: string
+}) {
+  const fg = tone === 'danger' ? colors.errorStrong : tone === 'success' ? colors.successStrong : colors.text
+  const border = tone === 'danger' ? colors.errorStrong : tone === 'success' ? colors.successStrong : colors.borderStrong
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [s.pill, { borderColor: border }, pressed && { opacity: 0.7 }]}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      hitSlop={6}
+    >
+      {icon ? <Icon name={icon} size={16} color={fg} /> : null}
+      <Text style={[s.pillText, { color: fg }]}>{label}</Text>
+    </Pressable>
   )
 }
 
@@ -192,7 +254,7 @@ export function Input({
     <View style={{ gap: 6 }}>
       {label && <Text style={s.inputLabel}>{label}</Text>}
       <TextInput
-        placeholderTextColor={colors.textDisabled}
+        placeholderTextColor={colors.textTertiary}
         style={[s.input, error ? s.inputInvalid : null, style]}
         {...props}
       />
@@ -221,8 +283,13 @@ export function SelectSheet<T extends string>({
   return (
     <View style={{ gap: 6 }}>
       {label && <Text style={s.inputLabel}>{label}</Text>}
-      <Pressable style={[s.input, s.selectField, error ? s.inputInvalid : null]} onPress={() => setOpen(true)}>
-        <Text style={{ color: current ? colors.text : colors.textDisabled, fontSize: 15, ...weight.regular }}>
+      <Pressable
+        style={[s.input, s.selectField, error ? s.inputInvalid : null]}
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${label ?? 'Seleccionar'}: ${current?.title ?? 'sin seleccionar'}`}
+      >
+        <Text style={{ flex: 1, color: current ? colors.text : colors.textTertiary, fontSize: 16, ...weight.regular }} numberOfLines={1}>
           {current?.title ?? placeholder}
         </Text>
         <Icon name="chevron-down" size={18} color={colors.textTertiary} />
@@ -234,6 +301,8 @@ export function SelectSheet<T extends string>({
             key={o.value}
             style={({ pressed }) => [s.sheetOption, o.value === value && s.sheetOptionActive, pressed && s.pressed]}
             onPress={() => { onChange(o.value); setOpen(false) }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: o.value === value }}
           >
             {o.icon && <Icon name={o.icon} size={18} color={o.value === value ? colors.primary : colors.textSecondary} />}
             <Text style={[s.sheetOptionText, o.value === value && { color: colors.primary, ...weight.bold }]}>
@@ -248,6 +317,13 @@ export function SelectSheet<T extends string>({
 }
 
 // ─── Bottom sheet genérico ────────────────────────────────────────────────────
+/**
+ * Hoja inferior para formularios y selecciones.
+ * - En web queda centrada con el ancho de la columna de teléfono (no ocupa todo el monitor).
+ * - Alto máximo 90 % de la ventana con scroll interno: nunca corta el botón de guardar.
+ * - Botón de cerrar visible (Nielsen #3, control y libertad) además de tocar el fondo.
+ * - En iOS el teclado empuja la hoja hacia arriba en vez de taparla.
+ */
 export function BottomSheet({
   visible,
   onClose,
@@ -260,16 +336,46 @@ export function BottomSheet({
   children: React.ReactNode
 }) {
   const insets = useSafeAreaInsets()
+  const { height } = useWindowDimensions()
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.sheetBackdrop} onPress={onClose} />
-      <View style={[s.sheet, { paddingBottom: Math.max(20, insets.bottom) }]}>
-        <View style={s.sheetHandle} />
-        {title && <Text style={s.sheetTitle}>{title}</Text>}
-        <ScrollView style={{ maxHeight: 480 }} showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
-      </View>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView
+        style={s.sheetRoot}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <Pressable
+          style={s.sheetBackdrop}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
+        />
+        <View
+          style={[s.sheet, { maxHeight: height * 0.9 - insets.top, paddingBottom: Math.max(20, insets.bottom) }]}
+          accessibilityViewIsModal
+        >
+          <View style={s.sheetHandle} />
+          <View style={s.sheetHeader}>
+            <Text style={s.sheetTitle} accessibilityRole="header" numberOfLines={2}>{title ?? ''}</Text>
+            <Pressable
+              style={({ pressed }) => [s.sheetClose, pressed && s.pressed]}
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar"
+              hitSlop={6}
+            >
+              <Icon name="close" size={20} color={colors.text} />
+            </Pressable>
+          </View>
+          <ScrollView
+            style={{ flexShrink: 1 }}
+            contentContainerStyle={{ paddingBottom: 4 }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }
@@ -288,6 +394,7 @@ export function ListRow({
   meta,
   right,
   onPress,
+  footer,
   index = 0,
 }: {
   icon: string
@@ -298,20 +405,25 @@ export function ListRow({
   meta?: string
   right?: React.ReactNode
   onPress?: () => void
+  /** Contenido extra dentro de la misma tarjeta, debajo de la fila (p. ej. la respuesta de la administración). */
+  footer?: React.ReactNode
   /** Posición en la lista — escalona la animación de entrada. */
   index?: number
 }) {
   const content = (
     <>
+      <View style={s.rowMain}>
       <View style={[s.rowIcon, { backgroundColor: iconBg }]}>
         <Icon name={icon} size={22} color={iconColor} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={s.rowTitle} numberOfLines={1}>{title}</Text>
+        <Text style={s.rowTitle} numberOfLines={2}>{title}</Text>
         {subtitle ? <Text style={s.rowSubtitle} numberOfLines={2}>{subtitle}</Text> : null}
         {meta ? <Text style={s.rowMeta}>{meta}</Text> : null}
       </View>
       {right}
+      </View>
+      {footer}
     </>
   )
   return (
@@ -400,10 +512,10 @@ const s = StyleSheet.create({
     color: colors.text,
     letterSpacing: -0.2,
   },
-  headerRight: { minWidth: 36, alignItems: 'flex-end' },
+  headerRight: { minWidth: 44, alignItems: 'flex-end' },
 
   backBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.surface2,
     alignItems: 'center', justifyContent: 'center',
   },
@@ -418,14 +530,21 @@ const s = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 20,
   },
-  btnText: { fontSize: 16, ...weight.bold, letterSpacing: -0.1 },
+  pill: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    minHeight: 36, paddingHorizontal: 12, borderRadius: radius.full,
+    borderWidth: 1.5, backgroundColor: colors.surface,
+  },
+  pillText: { fontSize: 13, ...weight.bold },
+  btnOutline: { borderWidth: 1.5, borderColor: colors.borderStrong },
+  btnText: { fontSize: 16, ...weight.bold, letterSpacing: -0.1, textAlign: 'center', flexShrink: 1 },
 
   inputLabel: { fontSize: 14, ...weight.semibold, color: colors.text },
   input: {
     minHeight: 52,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
     paddingHorizontal: 14,
     fontSize: 16,
@@ -437,22 +556,31 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  inputInvalid: { borderColor: colors.error },
-  fieldError: { fontSize: 12.5, ...weight.medium, color: colors.error },
+  inputInvalid: { borderColor: colors.errorStrong },
+  fieldError: { fontSize: 13, ...weight.medium, color: colors.errorStrong },
 
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheetRoot: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  sheetBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(9,9,11,0.5)' },
   sheet: {
+    width: '100%',
+    maxWidth: Platform.OS === 'web' ? WEB_PHONE_MAX : undefined,
     backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
     paddingTop: 8,
+    ...shadow.lg,
   },
   sheetHandle: {
     width: 36, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, alignSelf: 'center', marginBottom: 12,
+    backgroundColor: colors.borderStrong, alignSelf: 'center', marginBottom: 8,
   },
-  sheetTitle: { fontSize: 18, ...weight.extrabold, letterSpacing: -0.4, color: colors.text, marginBottom: 12 },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
+  sheetTitle: { flex: 1, fontSize: 18, ...weight.extrabold, letterSpacing: -0.4, color: colors.text },
+  sheetClose: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center',
+  },
   sheetOption: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingVertical: 14, paddingHorizontal: 8,
@@ -469,21 +597,20 @@ const s = StyleSheet.create({
   },
 
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    gap: 10,
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 13,
     ...shadow.xs,
   },
+  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowIcon: {
     width: 44, height: 44, borderRadius: 13,
     alignItems: 'center', justifyContent: 'center',
   },
   rowTitle: { fontSize: 15, ...weight.bold, color: colors.text },
   rowSubtitle: { fontSize: 13.5, color: colors.textSecondary, marginTop: 2, lineHeight: 18, ...weight.regular },
-  rowMeta: { fontSize: 12.5, color: colors.textTertiary, marginTop: 3, ...weight.regular },
+  rowMeta: { fontSize: 12.5, color: colors.textSecondary, marginTop: 3, ...weight.regular },
 
   chip: {
     borderRadius: radius.full,

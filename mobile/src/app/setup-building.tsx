@@ -107,7 +107,7 @@ export default function SetupBuilding() {
                 </View>
                 {towers.length > 1 && (
                   <Pressable onPress={() => setTowers(towers.filter((_, j) => j !== i))} hitSlop={8}>
-                    <Icon name="close-circle" size={22} color={colors.error} />
+                    <Icon name="close-circle" size={22} color={colors.errorStrong} />
                   </Pressable>
                 )}
               </View>

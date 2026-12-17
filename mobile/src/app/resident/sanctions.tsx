@@ -59,7 +59,7 @@ export default function Sanctions() {
                 {isFine && x.amount != null && (
                   <View style={s.amountRow}>
                     <Text style={s.amountLabel}>Valor</Text>
-                    <Text style={[s.amount, x.status === 'paid' && { color: colors.success }]}>
+                    <Text style={[s.amount, x.status === 'paid' && { color: colors.successStrong }]}>
                       {fmtCOP(x.amount)}
                     </Text>
                   </View>
@@ -85,5 +85,5 @@ const s = StyleSheet.create({
     backgroundColor: colors.surface2, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
   },
   amountLabel: { fontSize: 12.5, ...weight.semibold, color: colors.textSecondary },
-  amount: { fontSize: 16, ...weight.extrabold, color: colors.error, letterSpacing: -0.3 },
+  amount: { fontSize: 16, ...weight.extrabold, color: colors.errorStrong, letterSpacing: -0.3 },
 })

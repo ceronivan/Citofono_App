@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import * as db from '../data/db'
 import { useCollection } from '../hooks/useCollection'
 import { useComplexId } from '../stores/auth'
-import { colors } from '../theme'
+import { colors, weight } from '../theme'
 import { BottomSheet, Btn, EmptyState, Input, ListRow, Screen, StatusChip } from './ui'
 
 interface Ticket {
@@ -56,11 +56,19 @@ export function TicketManage({
               key={t.id}
               icon={icon}
               iconBg={colors.errorSoft}
-              iconColor={colors.error}
+              iconColor={colors.errorStrong}
               title={`${t.title} · Apto ${t.apartmentNumber}`}
               subtitle={t.description}
               right={<StatusChip status={t.status} />}
               onPress={t.status !== 'resolved' ? () => { setSelected(t); setResponse('') } : undefined}
+              footer={
+                t.adminResponse ? (
+                  <View style={s.response}>
+                    <Text style={s.responseLabel}>Tu respuesta</Text>
+                    <Text style={s.responseText}>{t.adminResponse}</Text>
+                  </View>
+                ) : undefined
+              }
             />
           ))}
         </View>
@@ -82,3 +90,9 @@ export function TicketManage({
     </Screen>
   )
 }
+
+const s = StyleSheet.create({
+  response: { backgroundColor: colors.successSoft, borderRadius: 12, padding: 12 },
+  responseLabel: { fontSize: 12, ...weight.bold, color: colors.successStrong, textTransform: 'uppercase', letterSpacing: 0.4 },
+  responseText: { ...weight.regular, fontSize: 13.5, color: '#166534', marginTop: 3, lineHeight: 18 },
+})

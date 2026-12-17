@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { BottomSheet, Btn, EmptyState, Icon, Screen } from '../../components/ui'
+import { BottomSheet, Btn, EmptyState, Icon, PillAction, Screen } from '../../components/ui'
 import * as db from '../../data/db'
 import { FormInput } from '../../forms/fields'
 import { deliverySchema, type DeliveryForm } from '../../forms/schemas'
@@ -102,9 +102,14 @@ export default function Deliveries() {
                   {d.status === 'expected' && <Text style={s.code}>{d.code}</Text>}
                   <Text style={[s.status, { color: meta.color }]}>{meta.label}</Text>
                   {d.status === 'expected' && (
-                    <Pressable onPress={() => cancel(d)}>
-                      <Text style={s.cancel}>Cancelar</Text>
-                    </Pressable>
+                    <View style={{ marginTop: 4 }}>
+                      <PillAction
+                        label="Cancelar"
+                        tone="danger"
+                        onPress={() => cancel(d)}
+                        accessibilityLabel={`Cancelar domicilio de ${d.vendor}`}
+                      />
+                    </View>
                   )}
                 </View>
               </View>
@@ -166,7 +171,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden',
   },
   status: { fontSize: 12, ...weight.semibold },
-  cancel: { ...weight.regular, fontSize: 12, color: colors.textTertiary, textDecorationLine: 'underline' },
 
   sheetLabel: { ...weight.regular, fontSize: 13, color: colors.textSecondary, marginBottom: 8 },
   vendorGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

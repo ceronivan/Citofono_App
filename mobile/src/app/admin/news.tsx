@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { BottomSheet, Btn, EmptyState, ListRow, Screen } from '../../components/ui'
+import { BottomSheet, Btn, EmptyState, ListRow, PillAction, Screen } from '../../components/ui'
 import * as db from '../../data/db'
 import { FormInput } from '../../forms/fields'
 import { postSchema, type PostForm } from '../../forms/schemas'
@@ -52,7 +52,7 @@ export default function AdminPublish() {
     <Screen title="Publicar" showBack={false}>
       <View style={s.tabs}>
         {([['news', 'Noticias'], ['circulars', 'Circulares']] as const).map(([key, label]) => (
-          <Pressable key={key} style={[s.tab, tab === key && s.tabOn]} onPress={() => setTab(key)}>
+          <Pressable key={key} style={[s.tab, tab === key && s.tabOn]} onPress={() => setTab(key)} accessibilityRole="tab" accessibilityState={{ selected: tab === key }}>
             <Text style={[s.tabText, tab === key && s.tabTextOn]}>{label}</Text>
           </Pressable>
         ))}
@@ -73,10 +73,10 @@ export default function AdminPublish() {
               title={p.title}
               subtitle={p.body.replace(/\s+/g, ' ').slice(0, 80)}
               meta={dayjs(p.publishedAt).format('D MMM YYYY')}
-              right={
-                <Pressable onPress={() => remove(p)} hitSlop={8}>
-                  <Text style={{ color: colors.error, fontSize: 13, ...weight.semibold }}>Eliminar</Text>
-                </Pressable>
+              footer={
+                <View style={{ alignItems: 'flex-end' }}>
+                  <PillAction label="Eliminar" icon="delete-outline" tone="danger" onPress={() => remove(p)} accessibilityLabel={`Eliminar ${p.title}`} />
+                </View>
               }
             />
           ))}
@@ -109,5 +109,5 @@ const s = StyleSheet.create({
   tab: { flex: 1, paddingVertical: 9, borderRadius: 9999, alignItems: 'center' },
   tabOn: { backgroundColor: colors.surface },
   tabText: { fontSize: 14, ...weight.semibold, color: colors.textSecondary },
-  tabTextOn: { color: colors.admin },
+  tabTextOn: { color: colors.adminStrong },
 })

@@ -3,7 +3,7 @@ import React from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BuildingSwitcher } from '../../components/BuildingSwitcher'
-import { Icon, ListRow } from '../../components/ui'
+import { Icon, ListRow, useBottomSpace } from '../../components/ui'
 import { confirmAsk } from '../../stores/confirm'
 import { useAuth } from '../../stores/auth'
 import { colors, weight } from '../../theme'
@@ -20,6 +20,7 @@ const SECTIONS = [
 
 export default function AdminDashboard() {
   const insets = useSafeAreaInsets()
+  const bottomSpace = useBottomSpace()
   const router = useRouter()
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
@@ -40,7 +41,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: bottomSpace }}>
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <BuildingSwitcher />
         <View style={s.roleChip}><Text style={s.roleChipText}>Admin</Text></View>
@@ -54,7 +55,7 @@ export default function AdminDashboard() {
         <Text style={s.greeting}>{greeting()},</Text>
         <Text style={s.name}>{user?.firstName ?? 'Administrador'}</Text>
         <View style={s.rolePill}>
-          <Icon name="shield-crown-outline" size={13} color={colors.admin} />
+          <Icon name="shield-crown-outline" size={13} color={colors.adminStrong} />
           <Text style={s.rolePillText}>Administración</Text>
         </View>
 
@@ -80,9 +81,9 @@ export default function AdminDashboard() {
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 8 },
   roleChip: { backgroundColor: colors.infoSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  roleChipText: { fontSize: 12, ...weight.extrabold, color: colors.admin },
+  roleChipText: { fontSize: 12, ...weight.extrabold, color: colors.adminStrong },
   logoutBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center',
   },
   greeting: { fontSize: 15, color: colors.textSecondary, ...weight.medium, marginTop: 12 },
@@ -93,5 +94,5 @@ const s = StyleSheet.create({
     borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 4,
     marginTop: 8, marginBottom: 22,
   },
-  rolePillText: { fontSize: 13, ...weight.semibold, color: colors.admin },
+  rolePillText: { fontSize: 13, ...weight.semibold, color: colors.adminStrong },
 })

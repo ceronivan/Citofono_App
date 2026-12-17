@@ -36,7 +36,7 @@ export default function CheckAuthorizations() {
                 key={a.id}
                 icon={isVehicle ? 'car-clock' : 'account-check-outline'}
                 iconBg={colors.successSoft}
-                iconColor={colors.success}
+                iconColor={colors.successStrong}
                 title={isVehicle ? `Vehículo · ${a.vehicle?.plate}` : `${a.person?.firstName} ${a.person?.lastName}`}
                 subtitle={isVehicle ? a.vehicle?.description ?? 'Vehículo de visita autorizado' : `CC ${a.person?.idNumber}`}
                 meta={`${a.tower ? `${a.tower} · ` : ''}Válida hasta ${dayjs(a.validUntil).format('D MMM YYYY')}`}

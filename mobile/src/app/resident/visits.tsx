@@ -24,6 +24,8 @@ export default function Visits() {
             key={key}
             style={[s.tab, tab === key && s.tabOn]}
             onPress={() => setTab(key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab === key }}
           >
             <Text style={[s.tabText, tab === key && s.tabTextOn]}>{label}</Text>
           </Pressable>

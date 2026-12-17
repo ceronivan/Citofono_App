@@ -52,12 +52,17 @@ export const colors = {
   errorSoft: '${c.state.errorSoft}',
   info: '${c.state.info}',
   infoSoft: '${c.state.infoSoft}',
+  successStrong: '${c.state.successStrong}',
+  warningStrong: '${c.state.warningStrong}',
+  errorStrong: '${c.state.errorStrong}',
+  infoStrong: '${c.state.infoStrong}',
 
   // Surfaces
   bg: '${c.surface.bg}',
   surface: '${c.surface.surface}',
   surface2: '${c.surface.surface2}',
   border: '${c.surface.border}',
+  borderStrong: '${c.surface.borderStrong}',
   borderLight: '${c.surface.borderLight}',
 
   // Text — secundario/terciario con contraste WCAG AA en texto pequeño
@@ -70,6 +75,8 @@ export const colors = {
   resident: '${c.role.resident}',
   admin: '${c.role.admin}',
   guard: '${c.role.guard}',
+  adminStrong: '${c.role.adminStrong}',
+  guardStrong: '${c.role.guardStrong}',
 } as const
 
 export const radius = {

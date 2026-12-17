@@ -97,6 +97,6 @@ const s = StyleSheet.create({
     flex: 1, paddingVertical: 12, borderRadius: 9999,
     backgroundColor: colors.surface, alignItems: 'center',
   },
-  tabOn: { backgroundColor: colors.guard },
+  tabOn: { backgroundColor: colors.guardStrong },
   tabText: { fontSize: 14, ...weight.bold, color: colors.textSecondary },
 })

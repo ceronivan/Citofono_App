@@ -101,7 +101,7 @@ export default function AdminBilling() {
           ? `Se generaron ${created} cuotas de ${periodLabel(p)} cruzando las multas pendientes de cada unidad.`
           : `Todas las unidades ya tienen su cuota de ${periodLabel(p)}.`,
       confirmText: 'Entendido',
-      cancelText: ' ',
+      cancelText: '',
       danger: false,
     })
   }
@@ -347,7 +347,7 @@ export default function AdminBilling() {
                       <Text style={s.invTitle}>{e.provider}</Text>
                       <Text style={s.invMeta}>{meta.label} · {dayjs(e.date).format('D MMM')}{e.description ? ` · ${e.description}` : ''}</Text>
                     </View>
-                    <Text style={[s.invTotal, { color: colors.error }]}>−{fmtCOP(e.amount)}</Text>
+                    <Text style={[s.invTotal, { color: colors.errorStrong }]}>−{fmtCOP(e.amount)}</Text>
                     <Pressable onPress={() => removeExpense(e)} hitSlop={8}>
                       <Icon name="delete-outline" size={18} color={colors.textTertiary} />
                     </Pressable>
@@ -387,7 +387,7 @@ export default function AdminBilling() {
 
             {selected.status === 'paid' ? (
               <View style={s.paidNote}>
-                <Icon name="check-circle-outline" size={16} color={colors.success} />
+                <Icon name="check-circle-outline" size={16} color={colors.successStrong} />
                 <Text style={s.paidNoteText}>
                   Pagada el {dayjs(selected.paidAt).format('D [de] MMMM')} ({METHOD_LABEL[selected.paymentMethod ?? 'other']})
                 </Text>
@@ -397,7 +397,7 @@ export default function AdminBilling() {
                 <View style={s.methodRow}>
                   {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
                     <Pressable key={m} style={[s.methodChip, method === m && s.methodChipOn]} onPress={() => setMethod(m)}>
-                      <Text style={[s.methodText, method === m && { color: colors.admin }]}>{METHOD_LABEL[m]}</Text>
+                      <Text style={[s.methodText, method === m && { color: colors.adminStrong }]}>{METHOD_LABEL[m]}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -425,7 +425,7 @@ export default function AdminBilling() {
                 onPress={() => { setOverrideValue(u.feeOverride ? String(u.feeOverride) : ''); setOverrideUnit(u) }}
               >
                 <Text style={s.unitLabel}>{u.label}</Text>
-                <Text style={[s.unitFee, u.feeOverride ? { color: colors.admin } : null]}>
+                <Text style={[s.unitFee, u.feeOverride ? { color: colors.adminStrong } : null]}>
                   {fmtCOP(unitFee(complex, u))}{u.feeOverride ? ' · ajustada' : ''}
                 </Text>
               </Pressable>
@@ -489,13 +489,13 @@ const s = StyleSheet.create({
   tab: { flex: 1, paddingVertical: 8, borderRadius: 9999, alignItems: 'center' },
   tabOn: { backgroundColor: colors.surface },
   tabText: { fontSize: 13.5, ...weight.semibold, color: colors.textSecondary },
-  tabTextOn: { color: colors.admin },
+  tabTextOn: { color: colors.adminStrong },
 
   kpiRow: { flexDirection: 'row', gap: 10 },
   kpi: { flex: 1, borderRadius: 16, padding: 14, gap: 2 },
   kpiLabel: { fontSize: 12.5, ...weight.semibold, color: colors.textSecondary },
   kpiValue: { fontSize: 18, ...weight.extrabold, letterSpacing: -0.4 },
-  kpiSub: { ...weight.regular, fontSize: 11.5, color: colors.textSecondary },
+  kpiSub: { ...weight.regular, fontSize: 12, color: colors.textSecondary },
 
   cardTitle: { fontSize: 13.5, ...weight.bold, color: colors.text },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -508,10 +508,10 @@ const s = StyleSheet.create({
   chartCol: { alignItems: 'center', gap: 5, flex: 1 },
   chartBars: { flexDirection: 'row', gap: 3, alignItems: 'flex-end', height: 72 },
   chartBar: { width: 9, borderRadius: 3 },
-  chartLabel: { fontSize: 11, ...weight.medium, color: colors.textTertiary, textTransform: 'capitalize' },
+  chartLabel: { fontSize: 12, ...weight.medium, color: colors.textSecondary, textTransform: 'capitalize' },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 11.5, ...weight.medium, color: colors.textSecondary, marginRight: 8 },
+  legendText: { fontSize: 12, ...weight.medium, color: colors.textSecondary, marginRight: 8 },
 
   invRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,

@@ -18,24 +18,31 @@ export const colors = {
   errorSoft: '#FEE2E2',
   info: '#3B82F6',
   infoSoft: '#DBEAFE',
+  successStrong: '#15803D',
+  warningStrong: '#B45309',
+  errorStrong: '#DC2626',
+  infoStrong: '#1D4ED8',
 
   // Surfaces
   bg: '#F8F8FC',
   surface: '#FFFFFF',
   surface2: '#F2F2F7',
   border: '#E5E5EA',
+  borderStrong: '#C7C7CF',
   borderLight: '#F2F2F7',
 
   // Text — secundario/terciario con contraste WCAG AA en texto pequeño
   text: '#09090B',
   textSecondary: '#5D5D66',
-  textTertiary: '#7E7E87',
+  textTertiary: '#6B6B74',
   textDisabled: '#A8A8B0',
 
   // Role accents
   resident: '#4F35E8',
   admin: '#0EA5E9',
   guard: '#10B981',
+  adminStrong: '#0369A1',
+  guardStrong: '#047857',
 } as const
 
 export const radius = {

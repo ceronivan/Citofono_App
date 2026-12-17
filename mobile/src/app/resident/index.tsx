@@ -3,7 +3,7 @@ import React from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BuildingSwitcher } from '../../components/BuildingSwitcher'
-import { Icon, ScalePressable } from '../../components/ui'
+import { Icon, ScalePressable, useBottomSpace } from '../../components/ui'
 import { byCreatedDesc, useCollection } from '../../hooks/useCollection'
 import { confirmAsk } from '../../stores/confirm'
 import {
@@ -25,7 +25,7 @@ const MODULES = [
   { title: 'Vehículos', icon: 'car-outline', href: '/resident/vehicles', bg: '#FFF7ED', color: '#C2410C', who: 'owner' },
   { title: 'Estado de cuenta', icon: 'receipt-text-outline', href: '/resident/account', bg: '#DCFCE7', color: '#15803D', who: 'all' },
   { title: 'Multas y llamados', icon: 'gavel', href: '/resident/sanctions', bg: '#FEF9C3', color: '#A16207', who: 'all' },
-  { title: 'Mantenimientos', icon: 'wrench-clock', href: '/resident/maintenance', bg: '#FCE7F3', color: '#DB2777', who: 'all' },
+  { title: 'Manteni\u00ADmientos', icon: 'wrench-clock', href: '/resident/maintenance', bg: '#FCE7F3', color: '#DB2777', who: 'all' },
   { title: 'Circulares', icon: 'file-document-outline', href: '/resident/circulars', bg: '#E0E7FF', color: '#4338CA', who: 'all' },
   { title: 'PQRs', icon: 'message-alert-outline', href: '/resident/pqrs', bg: '#FEE2E2', color: '#DC2626', who: 'all' },
   { title: 'Reportar daño', icon: 'wrench-outline', href: '/resident/damage', bg: '#F2F2F7', color: '#52525B', who: 'all' },
@@ -34,6 +34,7 @@ const MODULES = [
 
 export default function ResidentDashboard() {
   const insets = useSafeAreaInsets()
+  const bottomSpace = useBottomSpace()
   const router = useRouter()
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
@@ -89,7 +90,7 @@ export default function ResidentDashboard() {
   ] as const
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: bottomSpace }}>
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <View style={s.logoMark}>
           <Icon name="shield-home" size={18} color="#fff" />
@@ -145,7 +146,7 @@ export default function ResidentDashboard() {
                 scaleTo={0.94}
                 onPress={() => router.push(m.href as never)}
                 accessibilityRole="button"
-                accessibilityLabel={m.title}
+                accessibilityLabel={m.title.replace('\u00AD', '')}
               >
                 <View style={[s.moduleIcon, { backgroundColor: m.bg }]}>
                   <Icon name={m.icon} size={24} color={m.color} />
@@ -171,7 +172,7 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   logoutBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.surface2,
     alignItems: 'center', justifyContent: 'center',
   },
@@ -206,11 +207,12 @@ const s = StyleSheet.create({
   module: {
     alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: colors.surface, borderRadius: 18,
-    paddingVertical: 16, paddingHorizontal: 6, minHeight: 106,
+    paddingVertical: 14, paddingHorizontal: 4, minHeight: 106,
     ...shadow.xs,
   },
   moduleIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  moduleLabel: { fontSize: 13, ...weight.semibold, color: colors.text, textAlign: 'center', lineHeight: 17 },
+  // Etiquetas largas ("Mantenimientos") llevan guion suave: si no caben, cortan con guion y no a mitad de palabra
+  moduleLabel: { fontSize: 12.5, ...weight.semibold, color: colors.text, textAlign: 'center', lineHeight: 16, letterSpacing: -0.2 },
 
   pressed: { transform: [{ scale: 0.96 }] },
 })
