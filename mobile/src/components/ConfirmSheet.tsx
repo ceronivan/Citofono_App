@@ -10,7 +10,7 @@ export function ConfirmSheet() {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => answer(false)}>
       <View style={s.backdrop}>
-        <View style={s.card}>
+        <View style={s.card} accessibilityViewIsModal accessibilityRole="alert">
           <View style={[s.icon, { backgroundColor: options.danger ? colors.errorSoft : colors.primarySoft }]}>
             <Icon
               name={options.danger ? 'alert-circle-outline' : 'help-circle-outline'}
@@ -18,22 +18,27 @@ export function ConfirmSheet() {
               color={options.danger ? colors.error : colors.primary}
             />
           </View>
-          <Text style={s.title}>{options.title}</Text>
+          <Text style={s.title} accessibilityRole="header">{options.title}</Text>
           {options.message ? <Text style={s.message}>{options.message}</Text> : null}
           <View style={s.actions}>
-            <Pressable
-              style={({ pressed }) => [s.btn, s.btnCancel, pressed && s.pressed]}
-              onPress={() => answer(false)}
-            >
-              <Text style={s.btnCancelText}>{options.cancelText}</Text>
-            </Pressable>
+            {/* cancelText vacío = aviso informativo de un solo botón */}
+            {options.cancelText.trim() ? (
+              <Pressable
+                style={({ pressed }) => [s.btn, s.btnCancel, pressed && s.pressed]}
+                onPress={() => answer(false)}
+                accessibilityRole="button"
+              >
+                <Text style={s.btnCancelText}>{options.cancelText}</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               style={({ pressed }) => [
                 s.btn,
-                { backgroundColor: options.danger ? colors.error : colors.primary },
+                { backgroundColor: options.danger ? colors.errorStrong : colors.primary },
                 pressed && s.pressed,
               ]}
               onPress={() => answer(true)}
+              accessibilityRole="button"
             >
               <Text style={s.btnConfirmText}>{options.confirmText}</Text>
             </Pressable>
@@ -46,7 +51,7 @@ export function ConfirmSheet() {
 
 const s = StyleSheet.create({
   backdrop: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.45)',
+    flex: 1, backgroundColor: 'rgba(9,9,11,0.5)',
     alignItems: 'center', justifyContent: 'center', padding: 28,
   },
   card: {
@@ -61,11 +66,12 @@ const s = StyleSheet.create({
   message: { ...weight.regular, fontSize: 14.5, color: colors.textSecondary, lineHeight: 20, textAlign: 'center', marginTop: 4 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 18, alignSelf: 'stretch' },
   btn: {
-    flex: 1, minHeight: 48, borderRadius: 9999,
+    flex: 1, minHeight: 48, borderRadius: 9999, paddingHorizontal: 12,
     alignItems: 'center', justifyContent: 'center',
   },
-  btnCancel: { backgroundColor: colors.surface2 },
-  btnCancelText: { fontSize: 14, ...weight.bold, color: colors.text },
-  btnConfirmText: { fontSize: 14, ...weight.bold, color: '#fff' },
+  // Cancelar: blanco con borde visible (el gris claro sobre la tarjeta blanca no se distinguía en móvil)
+  btnCancel: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.borderStrong },
+  btnCancelText: { fontSize: 15, ...weight.bold, color: colors.text, textAlign: 'center' },
+  btnConfirmText: { fontSize: 15, ...weight.bold, color: '#fff', textAlign: 'center' },
   pressed: { transform: [{ scale: 0.97 }] },
 })

@@ -52,7 +52,7 @@ export default function EntryLog() {
       <View style={s.stats}>
         <View style={s.stat}><Text style={s.statValue}>{filtered.length}</Text><Text style={s.statLabel}>Ingresos</Text></View>
         <View style={s.stat}><Text style={s.statValue}>{byApt.length}</Text><Text style={s.statLabel}>Aptos visitados</Text></View>
-        <View style={s.stat}><Text style={[s.statValue, { color: colors.guard }]}>{inside}</Text><Text style={s.statLabel}>Dentro ahora</Text></View>
+        <View style={s.stat}><Text style={[s.statValue, { color: colors.guardStrong }]}>{inside}</Text><Text style={s.statLabel}>Dentro ahora</Text></View>
       </View>
 
       <View style={s.ranges}>
@@ -122,7 +122,7 @@ const s = StyleSheet.create({
   aptCard: { backgroundColor: colors.surface, borderRadius: 16, overflow: 'hidden', ...shadow.xs },
   aptHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13 },
   aptNumber: { minWidth: 48, backgroundColor: 'rgba(14,165,233,0.1)', borderRadius: 10, paddingVertical: 7, alignItems: 'center' },
-  aptNumberText: { fontSize: 15, ...weight.extrabold, color: colors.admin },
+  aptNumberText: { fontSize: 15, ...weight.extrabold, color: colors.adminStrong },
   aptCount: { fontSize: 14, ...weight.bold, color: colors.text },
   aptLast: { ...weight.regular, fontSize: 12, color: colors.textTertiary },
   barWrap: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: 3, overflow: 'hidden' },

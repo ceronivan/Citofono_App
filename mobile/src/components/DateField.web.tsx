@@ -46,5 +46,5 @@ export function DateField({
 
 const s = StyleSheet.create({
   label: { fontSize: 14, ...weight.semibold, color: colors.text },
-  error: { fontSize: 12.5, ...weight.medium, color: colors.error },
+  error: { fontSize: 12.5, ...weight.medium, color: colors.errorStrong },
 })

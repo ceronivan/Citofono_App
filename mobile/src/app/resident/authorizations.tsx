@@ -93,7 +93,7 @@ export default function Authorizations() {
                   <View style={{ alignItems: 'flex-end', gap: 6 }}>
                     <StatusChip status={active ? 'approved' : 'cancelled'} label={active ? 'Activa' : 'Vencida'} />
                     <Pressable onPress={() => remove(a)} hitSlop={8}>
-                      <Icon name="delete-outline" size={18} color={colors.error} />
+                      <Icon name="delete-outline" size={18} color={colors.errorStrong} />
                     </Pressable>
                   </View>
                 }

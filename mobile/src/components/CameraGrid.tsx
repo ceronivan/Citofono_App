@@ -35,7 +35,7 @@ function CameraTile({ cam, manage, onEdit, onRemove }: {
         <VideoView player={player} style={s.video} contentFit="cover" nativeControls={false} />
       ) : (
         <View style={s.offline}>
-          <Icon name="video-off-outline" size={26} color="#52525B" />
+          <Icon name="video-off-outline" size={26} color="#A1A1AA" />
           <Text style={s.offlineText}>Sin señal</Text>
         </View>
       )}
@@ -47,7 +47,8 @@ function CameraTile({ cam, manage, onEdit, onRemove }: {
               <View style={s.recDot} />
               <Text style={s.recText}>REC</Text>
             </View>
-            <Text style={s.clock}>{clock}</Text>
+            {/* con botones de edición la hora se oculta: no hay ancho para ambos en un móvil */}
+            {!manage && <Text style={s.clock}>{clock}</Text>}
           </View>
           <View>
             <Text style={s.name}>{cam.name}</Text>
@@ -58,11 +59,11 @@ function CameraTile({ cam, manage, onEdit, onRemove }: {
 
       {manage && (
         <View style={s.actions}>
-          <Pressable style={s.action} onPress={() => onEdit?.(cam)}>
-            <Icon name="pencil-outline" size={14} color={colors.text} />
+          <Pressable style={s.action} onPress={() => onEdit?.(cam)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Editar ${cam.name}`}>
+            <Icon name="pencil-outline" size={16} color={colors.text} />
           </Pressable>
-          <Pressable style={s.action} onPress={() => onRemove?.(cam)}>
-            <Icon name="delete-outline" size={14} color={colors.error} />
+          <Pressable style={s.action} onPress={() => onRemove?.(cam)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Eliminar ${cam.name}`}>
+            <Icon name="delete-outline" size={16} color={colors.errorStrong} />
           </Pressable>
         </View>
       )}
@@ -97,7 +98,7 @@ const s = StyleSheet.create({
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6,
     backgroundColor: '#111114',
   },
-  offlineText: { fontSize: 12, ...weight.semibold, color: '#52525B' },
+  offlineText: { fontSize: 12, ...weight.semibold, color: '#A1A1AA' },
 
   overlay: {
     position: 'absolute',
@@ -108,15 +109,15 @@ const s = StyleSheet.create({
   overlayTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rec: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   recDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
-  recText: { fontSize: 9, ...weight.extrabold, letterSpacing: 1, color: '#fff' },
-  clock: { fontSize: 8.5, ...weight.semibold, color: 'rgba(255,255,255,0.85)' },
+  recText: { fontSize: 11, ...weight.extrabold, letterSpacing: 1, color: '#fff' },
+  clock: { fontSize: 11, ...weight.semibold, color: 'rgba(255,255,255,0.85)' },
 
-  name: { fontSize: 13, ...weight.extrabold, color: '#fff' },
-  location: { ...weight.regular, fontSize: 12, color: 'rgba(255,255,255,0.7)' },
+  name: { fontSize: 13, ...weight.extrabold, color: '#fff', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  location: { ...weight.regular, fontSize: 12, color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
 
   actions: { position: 'absolute', top: 8, right: 8, flexDirection: 'row', gap: 6 },
   action: {
-    width: 26, height: 26, borderRadius: 13,
+    width: 32, height: 32, borderRadius: 16,
     backgroundColor: 'rgba(255,255,255,0.92)',
     alignItems: 'center', justifyContent: 'center',
   },

@@ -95,7 +95,7 @@ export default function VerifyDelivery() {
                 </View>
               ))}
             </View>
-            <Text style={[s.hint, result === 'match' && { color: colors.success, ...weight.semibold }, result === 'no-match' && { color: colors.error, ...weight.semibold }]}>
+            <Text style={[s.hint, result === 'match' && { color: colors.successStrong, ...weight.semibold }, result === 'no-match' && { color: colors.errorStrong, ...weight.semibold }]}>
               {result === 'no-match'
                 ? 'Código no encontrado — pide al repartidor confirmarlo'
                 : result === 'match'
@@ -106,7 +106,7 @@ export default function VerifyDelivery() {
 
           {result === 'match' && matched ? (
             <View style={s.matchCard}>
-              <View style={s.matchIcon}><Icon name="moped" size={24} color={colors.success} /></View>
+              <View style={s.matchIcon}><Icon name="moped" size={24} color={colors.successStrong} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={s.matchVendor}>{matched.vendor}</Text>
                 {matched.description ? <Text style={s.matchDesc} numberOfLines={1}>{matched.description}</Text> : null}
@@ -222,7 +222,7 @@ const s = StyleSheet.create({
     minWidth: 44, backgroundColor: 'rgba(16,185,129,0.1)',
     borderRadius: 9, paddingVertical: 5, alignItems: 'center',
   },
-  expAptText: { fontSize: 14, ...weight.extrabold, color: colors.guard },
+  expAptText: { fontSize: 14, ...weight.extrabold, color: colors.guardStrong },
   expVendor: { fontSize: 14, ...weight.semibold, color: colors.text },
   expTime: { ...weight.regular, fontSize: 12, color: colors.textTertiary },
 })

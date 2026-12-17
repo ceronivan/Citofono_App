@@ -54,16 +54,23 @@ export const tabIcon =
     <TabIcon name={name} color={color} focused={focused} tint={ROLE_TINT[role]} />
   )
 
+const ACTIVE_TINT: Record<Role, string> = {
+  resident: colors.resident,
+  admin: colors.adminStrong,
+  guard: colors.guardStrong,
+}
+
 export function useFloatingTabOptions(role: Role) {
   const insets = useSafeAreaInsets()
   return {
     headerShown: false,
-    tabBarActiveTintColor: colors[role],
+    // Variantes *Strong en admin/portería: la etiqueta activa de 12 px cumple contraste AA
+    tabBarActiveTintColor: ACTIVE_TINT[role],
     tabBarInactiveTintColor: colors.textTertiary,
     tabBarStyle: {
       position: 'absolute' as const,
-      left: 16,
-      right: 16,
+      left: 12,
+      right: 12,
       bottom: Math.max(insets.bottom, 16),
       height: 64,
       borderRadius: 26,
@@ -74,7 +81,7 @@ export function useFloatingTabOptions(role: Role) {
       boxShadow: '0 4px 24px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.04)',
       elevation: 10,
     },
-    tabBarItemStyle: { gap: 2 },
-    tabBarLabelStyle: { fontSize: 12, ...weight.semibold },
+    tabBarItemStyle: { gap: 2, paddingHorizontal: 0 },
+    tabBarLabelStyle: { fontSize: 12, ...weight.semibold, letterSpacing: -0.35 },
   }
 }

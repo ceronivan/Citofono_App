@@ -38,8 +38,8 @@ export default function Units() {
     <Screen title="Unidades y cartera">
       <View style={s.summary}>
         <View style={s.summaryCard}><Text style={s.summaryValue}>{units.length}</Text><Text style={s.summaryLabel}>Apartamentos</Text></View>
-        <View style={s.summaryCard}><Text style={[s.summaryValue, { color: colors.error }]}>{delinquentCount}</Text><Text style={s.summaryLabel}>En mora</Text></View>
-        <View style={s.summaryCard}><Text style={[s.summaryValue, { color: colors.success }]}>{units.length - delinquentCount}</Text><Text style={s.summaryLabel}>Al día</Text></View>
+        <View style={s.summaryCard}><Text style={[s.summaryValue, { color: colors.errorStrong }]}>{delinquentCount}</Text><Text style={s.summaryLabel}>En mora</Text></View>
+        <View style={s.summaryCard}><Text style={[s.summaryValue, { color: colors.successStrong }]}>{units.length - delinquentCount}</Text><Text style={s.summaryLabel}>Al día</Text></View>
       </View>
 
       <Input placeholder="Buscar apto o propietario…" value={search} onChangeText={setSearch} />
@@ -63,13 +63,16 @@ export default function Units() {
               style={({ pressed }) => [
                 s.cell,
                 u.feeStatus === 'delinquent' && s.cellDelinquent,
-                !u.ownerIds.length && { opacity: 0.65 },
+                !u.ownerIds.length && s.cellEmpty,
                 pressed && { transform: [{ scale: 0.96 }] },
               ]}
               onPress={() => setSelected(u)}
+              accessibilityRole="button"
+              accessibilityLabel={`${u.label}, ${u.ownerNames?.[0] ?? 'sin registrar'}, ${u.feeStatus === 'delinquent' ? 'en mora' : 'al día'}`}
             >
               <Text style={s.cellNumber}>{u.label}</Text>
               <Text style={s.cellOwner} numberOfLines={1}>{u.ownerNames?.[0] ?? 'Sin registrar'}</Text>
+              {u.feeStatus === 'delinquent' && <Text style={s.cellLate}>En mora</Text>}
               <View style={[s.dot, { backgroundColor: u.feeStatus === 'delinquent' ? colors.error : colors.success }]} />
             </Pressable>
           </View>
@@ -126,7 +129,10 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: 'transparent', ...shadow.xs,
   },
   cellDelinquent: { borderColor: colors.errorSoft, backgroundColor: '#FFFBFB' },
-  cellNumber: { fontSize: 14, ...weight.extrabold, color: colors.text },
+  cellEmpty: { backgroundColor: colors.surface2 },
+  // paddingRight: el punto de estado ya no se monta sobre "Torre A · 101"
+  cellNumber: { fontSize: 14, ...weight.extrabold, color: colors.text, paddingRight: 12 },
+  cellLate: { fontSize: 12, ...weight.bold, color: colors.errorStrong, marginTop: 2 },
   cellOwner: { ...weight.regular, fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   dot: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4 },
 })

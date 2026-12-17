@@ -90,7 +90,7 @@ export default function Vehicles() {
               right={
                 canManage ? (
                   <Pressable onPress={() => remove(v)} hitSlop={8}>
-                    <Icon name="delete-outline" size={20} color={colors.error} />
+                    <Icon name="delete-outline" size={20} color={colors.errorStrong} />
                   </Pressable>
                 ) : undefined
               }

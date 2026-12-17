@@ -28,7 +28,7 @@ export default function AdminReservations() {
               <ListRow
                 icon="calendar-check-outline"
                 iconBg={colors.successSoft}
-                iconColor={colors.success}
+                iconColor={colors.successStrong}
                 title={`${r.title} · Apto ${r.apartmentNumber}`}
                 subtitle={`${r.amenityName} · ${dayjs(r.startDateTime).format('ddd D MMM, h:mm a')}`}
                 meta={r.responsibleName}

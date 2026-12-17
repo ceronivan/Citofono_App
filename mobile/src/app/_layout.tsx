@@ -23,7 +23,31 @@ dayjs.locale('es')
  * En web la app vive centrada con ancho de teléfono (igual que la versión Vue);
  * en iOS/Android ocupa la pantalla completa.
  */
+/**
+ * Web: anillo de foco visible solo al navegar con teclado (no el borde negro tras un clic)
+ * y documento en español para lectores de pantalla y controles nativos.
+ */
+const WEB_CSS = `
+  :focus { outline: none; }
+  :focus-visible { outline: 3px solid ${colors.primary}; outline-offset: 2px; }
+  input:focus-visible, textarea:focus-visible { outline-offset: 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+`
+
+function useWebGlobals() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return
+    document.documentElement.lang = 'es'
+    if (document.getElementById('pr-web-globals')) return
+    const style = document.createElement('style')
+    style.id = 'pr-web-globals'
+    style.textContent = WEB_CSS
+    document.head.appendChild(style)
+  }, [])
+}
+
 function PhoneStage({ children }: { children: React.ReactNode }) {
+  useWebGlobals()
   if (Platform.OS !== 'web') return <>{children}</>
   return (
     <View style={stage.outer}>

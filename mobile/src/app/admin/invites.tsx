@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import { BottomSheet, Btn, EmptyState, Screen, SelectSheet } from '../../components/ui'
+import { StyleSheet, Switch, Text, View } from 'react-native'
+import { BottomSheet, Btn, EmptyState, PillAction, Screen, SelectSheet } from '../../components/ui'
 import * as db from '../../data/db'
 import { useDataVersion } from '../../data/version'
 import { useGlobalCollection } from '../../hooks/useCollection'
@@ -67,23 +67,30 @@ export default function Invites() {
       ) : (
         <View style={{ gap: 10 }}>
           {invites.map((inv) => (
-            <View key={inv.id} style={[s.card, !inv.active && { opacity: 0.55 }]}>
-              <View style={{ flex: 1, gap: 6 }}>
-                <View style={s.codeBox}><Text style={s.code}>{inv.id}</Text></View>
-                <Text style={s.meta}>
+            <View key={inv.id} style={[s.card, !inv.active && { backgroundColor: colors.surface2 }]}>
+              <View style={s.cardTop}>
+                <View style={s.codeBox}><Text style={s.code} numberOfLines={1}>{inv.id}</Text></View>
+                <Switch
+                  value={inv.active}
+                  onValueChange={(v) => { db.update('invites', inv.id, { active: v }) }}
+                  trackColor={{ true: colors.primary }}
+                  accessibilityLabel={`Código ${inv.id} ${inv.active ? 'activo' : 'inactivo'}`}
+                />
+              </View>
+              <View style={s.cardBottom}>
+                <Text style={[s.meta, { flex: 1 }]}>
                   {inv.role === 'resident' && inv.residentType ? TYPE_LABEL[inv.residentType] : ROLE_LABEL[inv.role]}
                   {' · '}
                   {inv.maxUses > 0 ? `${inv.usedCount}/${inv.maxUses} usos` : `${inv.usedCount} usos · ilimitado`}
+                  {inv.active ? '' : ' · inactivo'}
                 </Text>
+                <PillAction
+                  label="Eliminar"
+                  tone="danger"
+                  onPress={() => remove(inv)}
+                  accessibilityLabel={`Eliminar código ${inv.id}`}
+                />
               </View>
-              <Switch
-                value={inv.active}
-                onValueChange={(v) => { db.update('invites', inv.id, { active: v }) }}
-                trackColor={{ true: colors.primary }}
-              />
-              <Pressable onPress={() => remove(inv)} hitSlop={8}>
-                <Text style={{ color: colors.error, fontSize: 13, ...weight.semibold }}>Eliminar</Text>
-              </Pressable>
             </View>
           ))}
         </View>
@@ -123,12 +130,14 @@ export default function Invites() {
 const s = StyleSheet.create({
   intro: { ...weight.regular, fontSize: 14.5, color: colors.textSecondary, lineHeight: 19, marginBottom: 14 },
   card: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
+    gap: 10,
     backgroundColor: colors.surface, borderRadius: 16, padding: 13, ...shadow.xs,
   },
+  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  cardBottom: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   codeBox: {
     backgroundColor: colors.primarySoft, borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 6, alignSelf: 'flex-start',
+    paddingHorizontal: 12, paddingVertical: 6, flexShrink: 1,
   },
   code: { fontSize: 16, ...weight.extrabold, letterSpacing: 1.5, color: colors.primary },
   meta: { ...weight.regular, fontSize: 12.5, color: colors.textSecondary },

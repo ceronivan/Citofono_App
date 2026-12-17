@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import React, { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { BottomSheet, Btn, Card, EmptyState, Icon, Screen, StatusChip } from '../../components/ui'
+import { BottomSheet, Btn, Card, EmptyState, Icon, PillAction, Screen, StatusChip } from '../../components/ui'
 import * as db from '../../data/db'
 import { useDataVersion } from '../../data/version'
 import { FormInput, FormSelect } from '../../forms/fields'
@@ -130,20 +130,11 @@ export default function AdminSanctions() {
                 <View style={s.actions}>
                   {isFine && x.status === 'pending' && (
                     <>
-                      <Pressable style={s.action} onPress={() => setStatus(x, 'paid')}>
-                        <Icon name="check-circle-outline" size={15} color={colors.success} />
-                        <Text style={[s.actionText, { color: colors.success }]}>Marcar pagada</Text>
-                      </Pressable>
-                      <Pressable style={s.action} onPress={() => setStatus(x, 'cancelled')}>
-                        <Icon name="cancel" size={15} color={colors.textSecondary} />
-                        <Text style={s.actionText}>Anular</Text>
-                      </Pressable>
+                      <PillAction label="Marcar pagada" icon="check-circle-outline" tone="success" onPress={() => setStatus(x, 'paid')} />
+                      <PillAction label="Anular" icon="cancel" onPress={() => setStatus(x, 'cancelled')} />
                     </>
                   )}
-                  <Pressable style={s.action} onPress={() => archive(x)}>
-                    <Icon name="archive-arrow-down-outline" size={15} color={colors.textSecondary} />
-                    <Text style={s.actionText}>Archivar</Text>
-                  </Pressable>
+                  <PillAction label="Archivar" icon="archive-arrow-down-outline" onPress={() => archive(x)} />
                 </View>
               </Card>
             )
@@ -161,7 +152,7 @@ export default function AdminSanctions() {
                 onPress={() => setValue('type', key, { shouldValidate: true })}
               >
                 <Icon name={icon} size={16} color={type === key ? colors.admin : colors.textSecondary} />
-                <Text style={[s.typeTabText, type === key && { color: colors.admin }]}>{label}</Text>
+                <Text style={[s.typeTabText, type === key && { color: colors.adminStrong }]}>{label}</Text>
               </Pressable>
             ))}
           </View>
@@ -202,11 +193,9 @@ const s = StyleSheet.create({
   title: { fontSize: 14.5, ...weight.bold, color: colors.text },
   meta: { ...weight.regular, fontSize: 12.5, color: colors.textTertiary, marginTop: 1 },
   actions: {
-    flexDirection: 'row', gap: 16, paddingTop: 8,
+    flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 10,
     borderTopWidth: 1, borderTopColor: colors.borderLight,
   },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  actionText: { fontSize: 13, ...weight.semibold, color: colors.textSecondary },
 
   typeTabs: { flexDirection: 'row', gap: 8 },
   typeTab: {

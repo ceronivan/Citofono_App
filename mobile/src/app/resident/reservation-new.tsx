@@ -87,7 +87,7 @@ export default function ReservationNew() {
                 <Text style={[s.amenityText, on && { color: colors.primary }]} numberOfLines={1}>{a.name}</Text>
                 {locked && (
                   <View style={s.lock}>
-                    <Icon name="lock-outline" size={12} color={colors.error} />
+                    <Icon name="lock-outline" size={12} color={colors.errorStrong} />
                   </View>
                 )}
               </ScalePressable>
@@ -110,7 +110,7 @@ export default function ReservationNew() {
 
       {selected && !selected.requiresApproval && !blockedByFee && (
         <View style={s.autoNote}>
-          <Icon name="flash-outline" size={14} color={colors.success} />
+          <Icon name="flash-outline" size={14} color={colors.successStrong} />
           <Text style={s.autoNoteText}>Esta zona se reserva sin aprobación del administrador</Text>
         </View>
       )}
@@ -127,7 +127,7 @@ export default function ReservationNew() {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-          <Btn variant="secondary" style={{ flex: 1 }} onPress={() => router.back()}>Cancelar</Btn>
+          <Btn variant="outline" style={{ flex: 1 }} onPress={() => router.back()}>Cancelar</Btn>
           <Btn style={{ flex: 1 }} disabled={!formState.isValid || blockedByFee} onPress={save}>Guardar</Btn>
         </View>
       </View>

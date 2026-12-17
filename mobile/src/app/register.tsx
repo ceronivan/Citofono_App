@@ -116,7 +116,7 @@ export default function Register() {
                 <TextInput
                   style={[s.codeInput, fieldState.error ? { borderColor: colors.error } : null]}
                   placeholder="PRADO-DEMO"
-                  placeholderTextColor={colors.textDisabled}
+                  placeholderTextColor={colors.textTertiary}
                   autoCapitalize="characters"
                   value={field.value}
                   onChangeText={field.onChange}
@@ -207,7 +207,7 @@ const s = StyleSheet.create({
     textAlign: 'center', fontSize: 24, ...weight.extrabold, letterSpacing: 4,
     paddingVertical: 18, color: colors.text,
   },
-  codeError: { color: colors.error, fontSize: 14, ...weight.medium, marginTop: 8 },
+  codeError: { color: colors.errorStrong, fontSize: 14, ...weight.medium, marginTop: 8 },
 
   divider: { alignItems: 'center', marginVertical: 18 },
   dividerText: { ...weight.regular, fontSize: 13, color: colors.textTertiary },

@@ -98,22 +98,23 @@ export function TicketModule({
       ) : (
         <View style={{ gap: 10 }}>
           {items.map((t) => (
-            <View key={t.id}>
-              <ListRow
-                icon={icon}
-                iconBg={colors.errorSoft}
-                iconColor={colors.error}
-                title={t.title}
-                subtitle={t.description}
-                right={<StatusChip status={t.status} />}
-              />
-              {t.adminResponse ? (
-                <View style={s.response}>
-                  <Text style={s.responseLabel}>Respuesta de la administración</Text>
-                  <Text style={s.responseText}>{t.adminResponse}</Text>
-                </View>
-              ) : null}
-            </View>
+            <ListRow
+              key={t.id}
+              icon={icon}
+              iconBg={colors.errorSoft}
+              iconColor={colors.errorStrong}
+              title={t.title}
+              subtitle={t.description}
+              right={<StatusChip status={t.status} />}
+              footer={
+                t.adminResponse ? (
+                  <View style={s.response}>
+                    <Text style={s.responseLabel}>Respuesta de la administración</Text>
+                    <Text style={s.responseText}>{t.adminResponse}</Text>
+                  </View>
+                ) : undefined
+              }
+            />
           ))}
         </View>
       )}
@@ -145,7 +146,6 @@ const s = StyleSheet.create({
   response: {
     backgroundColor: colors.successSoft,
     borderRadius: 12, padding: 12,
-    marginTop: -4, marginHorizontal: 8,
   },
   responseLabel: { fontSize: 12, ...weight.bold, color: '#15803D', textTransform: 'uppercase', letterSpacing: 0.4 },
   responseText: { ...weight.regular, fontSize: 13.5, color: '#166534', marginTop: 3, lineHeight: 18 },
